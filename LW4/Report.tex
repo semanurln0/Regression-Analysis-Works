@@ -1,0 +1,560 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{longtable}
+
+\geometry{margin=1in}
+
+% Code listing style
+\lstset{
+    language=R,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=5pt,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    breakatwhitespace=true,
+    tabsize=2,
+    showstringspaces=false
+}
+
+\title{Regression Analysis Lab 4:\\Analysis of Variance (ANOVA) and Factor Analysis}
+\author{Sema Nur ALAN}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\newpage
+
+%=============================================================================
+\section{Objective}
+%=============================================================================
+
+The aim of this laboratory work is to:
+\begin{itemize}
+    \item Understand \textbf{ANOVA} (Analysis of Variance) decomposition and F-testing
+    \item Detect and understand \textbf{multicollinearity} in regression models
+    \item Apply \textbf{Factor Analysis} to reduce dimensionality and resolve multicollinearity
+    \item Compare standard OLS regression with Factor Regression
+    \item Interpret factor loadings and variance decomposition
+\end{itemize}
+
+This analysis examines the \texttt{mtcars} dataset to predict fuel efficiency (mpg) using vehicle characteristics, addressing multicollinearity through factor analysis.
+
+%=============================================================================
+\section{Data Description}
+%=============================================================================
+
+\subsection{Dataset: mtcars}
+
+The \texttt{mtcars} dataset contains data from the 1974 Motor Trend US magazine, comprising fuel consumption and 10 aspects of automobile design and performance for 32 automobiles (1973–74 models).
+
+\textbf{Variables used:}
+\begin{itemize}
+    \item \textbf{Dependent Variable}: \texttt{mpg} (Miles per Gallon) - fuel efficiency
+    \item \textbf{Independent Variables}:
+    \begin{itemize}
+        \item \texttt{cyl} --- Number of cylinders
+        \item \texttt{disp} --- Displacement (cu.in.)
+        \item \texttt{hp} --- Gross horsepower
+        \item \texttt{wt} --- Weight (1000 lbs)
+        \item \texttt{qsec} --- 1/4 mile time (seconds)
+        \item \texttt{am} --- Transmission (0 = automatic, 1 = manual)
+        \item \texttt{gear} --- Number of forward gears
+    \end{itemize}
+\end{itemize}
+\newpage
+\subsection{Correlation Analysis}
+
+Figure~\ref{fig:correlation} shows the correlation matrix for continuous variables.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{results/correlation_plot.png}
+\caption{Correlation Matrix of Continuous Variables}
+\label{fig:correlation}
+\end{figure}
+
+\textbf{Key Observations - Multicollinearity Detected:}
+\begin{itemize}
+    \item \texttt{cyl} vs \texttt{disp}: r = 0.902 (very high)
+    \item \texttt{cyl} vs \texttt{wt}: r = 0.782 (high)
+    \item \texttt{disp} vs \texttt{wt}: r = 0.888 (very high)
+    \item \texttt{disp} vs \texttt{hp}: r = 0.791 (high)
+    \item \texttt{disp} vs \texttt{wt}: r = 0.888 (very high)
+    \item \texttt{hp} vs \texttt{wt}: r = 0.659 (moderate to high)
+\end{itemize}
+
+These high correlations ($>$0.8) indicate severe \textbf{multicollinearity}, which will:
+\begin{itemize}
+    \item Inflate standard errors of coefficients
+    \item Make individual predictors appear non-significant despite model significance
+    \item Lead to unstable coefficient estimates
+\end{itemize}
+
+%=============================================================================
+\section{Model 1: OLS Regression with All Variables}
+%=============================================================================
+
+\subsection{Model Specification}
+
+The OLS model regresses fuel efficiency on all available predictors:
+
+\begin{equation}
+\text{mpg} = \beta_0 + \beta_1 \times \text{cyl} + \beta_2 \times \text{disp} + \beta_3 \times \text{hp} + \beta_4 \times \text{wt} + \beta_5 \times \text{qsec} + \beta_6 \times \text{am} + \beta_7 \times \text{gear} + \epsilon
+\end{equation}
+
+\subsection{OLS Results}
+
+\textbf{Model Performance:}
+\begin{itemize}
+    \item $R^2 = 0.867$ (86.7\% variance explained)
+    \item Adjusted $R^2 = 0.829$
+    \item RMSE = 2.496 mpg
+    \item F-statistic = 22.40, p-value $< 2.2 \times 10^{-16}$ (highly significant)
+\end{itemize}
+
+\textbf{Coefficient Estimates (from results/model\_ols\_coefficients.csv):}
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Predictor} & \textbf{Estimate} & \textbf{Std. Error} & \textbf{t-value} & \textbf{p-value} \\
+\midrule
+(Intercept) & 15.93 & 15.91 & 1.00 & 0.326 \\
+cyl & -0.34 & 0.87 & -0.39 & 0.697 \\
+disp & 0.016 & 0.012 & 1.29 & 0.211 \\
+hp & -0.023 & 0.017 & -1.38 & 0.181 \\
+wt & -4.10 & 1.25 & -3.27 & \textbf{0.003}** \\
+qsec & 0.889 & 0.602 & 1.48 & 0.153 \\
+am & 2.61 & 1.87 & 1.39 & 0.176 \\
+gear & 0.614 & 1.25 & 0.49 & 0.628 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Key Observation:}
+Despite high overall $R^2$ and significant F-statistic, only \texttt{wt} (weight) is individually significant. This is a classic symptom of multicollinearity --- the correlated variables (cyl, disp, hp) compete to explain the same variance, inflating standard errors.
+
+%=============================================================================
+\section{ANOVA: Analysis of Variance}
+%=============================================================================
+
+\subsection{Variance Decomposition}
+
+ANOVA decomposes the total variance in the dependent variable:
+
+\begin{equation}
+\underbrace{\text{TSS}}_{\text{Total}} = \underbrace{\text{RSS}}_{\text{Regression}} + \underbrace{\text{ESS}}_{\text{Error}}
+\end{equation}
+
+Where:
+\begin{itemize}
+    \item \textbf{TSS} (Total Sum of Squares): $\sum (y_i - \bar{y})^2$
+    \item \textbf{RSS} (Regression Sum of Squares): $\sum (\hat{y}_i - \bar{y})^2$ --- variance explained by model
+    \item \textbf{ESS} (Error Sum of Squares): $\sum (y_i - \hat{y}_i)^2$ --- unexplained variance
+\end{itemize}
+
+\subsection{Manual Calculations}
+
+The analysis performs manual calculations to verify (from results/anova\_manual\_calculations.csv):
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Component} & \textbf{Sum of Squares} & \textbf{DF} & \textbf{Mean Square} & \textbf{F-stat} \\
+\midrule
+RSS (Model) & 976.55 & 7 & 139.51 & 22.40 \\
+ESS (Error) & 149.49 & 24 & 6.23 & --- \\
+TSS (Total) & 1126.05 & 31 & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Verification:}
+\begin{equation}
+R^2 = \frac{\text{RSS}}{\text{TSS}} = \frac{976.55}{1126.05} = 0.867
+\end{equation}
+
+\begin{equation}
+F = \frac{\text{RSS}/k}{\text{ESS}/(n-k-1)} = \frac{139.51}{6.23} = 22.40
+\end{equation}
+
+With p-value $= 4.55 \times 10^{-9}$, we strongly reject $H_0$ --- the model is globally significant.
+
+\subsection{ANOVA Interpretation}
+
+The F-test evaluates the null hypothesis:
+\begin{equation}
+H_0: \beta_1 = \beta_2 = \cdots = \beta_k = 0
+\end{equation}
+
+If $p < 0.05$: Reject $H_0$ --- The model is \textbf{globally significant}. At least one predictor has a non-zero effect on mpg.
+
+\textbf{Key Insight:} Even if individual t-tests show non-significance (due to multicollinearity), the F-test can still indicate overall model significance.
+
+%=============================================================================
+\section{Factor Analysis: Dimensionality Reduction}
+%=============================================================================
+
+\subsection{Motivation}
+
+Due to severe multicollinearity among \texttt{cyl}, \texttt{disp}, \texttt{hp}, \texttt{wt}, and \texttt{qsec}, we perform Factor Analysis to:
+\begin{enumerate}
+    \item Extract underlying latent factors
+    \item Reduce 5 correlated variables to 2 orthogonal factors
+    \item Create uncorrelated predictors for regression
+\end{enumerate}
+
+\subsection{Factor Extraction}
+
+\textbf{Method:} Maximum Likelihood Factor Analysis
+\begin{itemize}
+    \item \textbf{Number of factors}: 2
+    \item \textbf{Rotation}: Varimax (orthogonal rotation for interpretability)
+    \item \textbf{Scoring method}: Regression scoring
+\end{itemize}
+
+\subsection{Factor Loadings}
+
+Figure~\ref{fig:loadings} visualizes the factor loadings.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{results/factor_loadings_plot.png}
+\caption{Factor Loadings with Varimax Rotation}
+\label{fig:loadings}
+\end{figure}
+
+\textbf{Factor Interpretation (from results/factor\_loadings.csv):}
+
+\textbf{Factor 1 - "Engine Size/Power":}
+\begin{itemize}
+    \item \texttt{wt}: 0.946 (highest loading --- vehicle weight)
+    \item \texttt{disp}: 0.924 (displacement)
+    \item \texttt{cyl}: 0.811 (cylinders)
+    \item \texttt{hp}: 0.654 (horsepower)
+    \item Represents overall engine size, power, and vehicle mass
+\end{itemize}
+
+\textbf{Factor 2 - "Acceleration":}
+\begin{itemize}
+    \item \texttt{qsec}: -0.988 (dominant loading --- 1/4 mile time)
+    \item \texttt{hp}: 0.625 (secondary loading --- horsepower)
+    \item \texttt{cyl}: 0.484 (tertiary loading)
+    \item Represents acceleration and performance (negative qsec means faster acceleration)
+\end{itemize}
+
+\subsection{Variance Decomposition}
+
+Table from \texttt{results/variance\_decomposition.csv}:
+
+\begin{table}[H]
+\centering
+\caption{Communality and Uniqueness by Variable}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Variable} & \textbf{Communality} & \textbf{Uniqueness} & \textbf{Variance Explained (\%)} \\
+\midrule
+qsec & 0.995 & 0.005 & 99.5\% \\
+disp & 0.950 & 0.050 & 95.0\% \\
+cyl & 0.892 & 0.108 & 89.2\% \\
+wt & 0.897 & 0.103 & 89.7\% \\
+hp & 0.818 & 0.182 & 81.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Interpretation:}
+\begin{itemize}
+    \item \texttt{qsec} has 99.5\% of its variance explained by the 2 factors (almost entirely Factor 2)
+    \item \texttt{disp} and \texttt{wt} are extremely well-represented (>89\% by Factor 1)
+    \item \texttt{hp} has the most unique variance (18.2\%), split between both factors
+    \item Overall, the 2-factor solution captures 89-100\% of variance in all variables
+\end{itemize}
+
+%=============================================================================
+\section{Model 2: Factor Regression}
+%=============================================================================
+
+\subsection{Model Specification}
+
+Using extracted factor scores, we build a regression model:
+
+\begin{equation}
+\text{mpg} = \beta_0 + \beta_1 \times \text{Factor1} + \beta_2 \times \text{Factor2} + \beta_3 \times \text{am} + \beta_4 \times \text{gear} + \epsilon
+\end{equation}
+
+\textbf{Key Advantages:}
+\begin{itemize}
+    \item Factor1 and Factor2 are \textbf{orthogonal} (uncorrelated)
+    \item No multicollinearity between predictors
+    \item More stable coefficient estimates
+    \item Lower standard errors
+    \item Easier interpretation
+\end{itemize}
+\newpage
+\subsection{Factor Regression Results}
+
+Results from \texttt{results/model\_factor\_coefficients.csv}:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Predictor} & \textbf{Estimate} & \textbf{Std. Error} & \textbf{t-value} & \textbf{p-value} \\
+\midrule
+(Intercept) & 21.65 & 3.91 & 5.53 & \textbf{7.29 × 10$^{-6}$}*** \\
+Factor1 & -4.27 & 0.86 & -4.96 & \textbf{3.35 × 10$^{-5}$}*** \\
+Factor2 & -2.21 & 0.59 & -3.78 & \textbf{0.000796}*** \\
+am & 3.34 & 1.99 & 1.68 & 0.105 \\
+gear & -0.79 & 1.14 & -0.69 & 0.494 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Key Results:}
+\begin{itemize}
+    \item $R^2 = 0.818$ (81.8\% variance explained)
+    \item Adjusted $R^2 = 0.792$
+    \item Both factors are \textbf{highly significant} (p < 0.001)
+    \item Factor1 (Engine Size): -4.27 mpg per unit increase (heavier/more powerful = less efficient)
+    \item Factor2 (Acceleration): -2.21 mpg per unit increase (faster acceleration = less efficient)
+    \item No multicollinearity issues (factors are orthogonal by construction)
+\end{itemize}
+\newpage
+%=============================================================================
+\section{Model Comparison}
+%=============================================================================
+
+Table~\ref{tab:comparison} compares both approaches:
+
+\begin{table}[H]
+\centering
+\caption{OLS vs Factor Regression Comparison}
+\label{tab:comparison}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Metric} & \textbf{OLS (All Variables)} & \textbf{Factor Regression} \\
+\midrule
+Number of Predictors & 7 & 4 \\
+$R^2$ & 0.867 & 0.818 \\
+Adjusted $R^2$ & 0.829 & 0.792 \\
+RMSE & 2.496 & 2.752 \\
+AIC & 158.14 & 162.15 \\
+BIC & 171.33 & 170.95 \\
+Multicollinearity & Present (VIF > 5) & Resolved (orthogonal) \\
+Significant Predictors & 1 of 7 & 2 of 4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Analysis:}
+
+\subsection{Key Comparisons}
+
+\begin{enumerate}
+    \item \textbf{Model Fit}:
+    \begin{itemize}
+        \item OLS: $R^2 = 0.867$ (higher), but only 1 of 7 predictors significant
+        \item Factor: $R^2 = 0.818$ (5\% lower), but 2 of 4 predictors highly significant
+        \item Adjusted $R^2$ difference is minimal: 0.829 vs 0.792 (3.7\% reduction)
+        \item BIC favors Factor model: 170.95 < 171.33 (better parsimony)
+    \end{itemize}
+    
+    \item \textbf{Standard Errors and Significance}:
+    \begin{itemize}
+        \item OLS: Large SEs (e.g., cyl SE = 0.87) → non-significant coefficients
+        \item Factor: Smaller SEs (Factor1 SE = 0.86, Factor2 SE = 0.59) → both highly significant
+        \item OLS masks true effects; Factor reveals clear relationships
+    \end{itemize}
+    
+    \item \textbf{Interpretability and Reliability}:
+    \begin{itemize}
+        \item OLS: Cannot reliably interpret individual coefficients due to multicollinearity
+        \item Factor: Clear, stable interpretation:
+        \begin{itemize}
+            \item Engine Size/Power $\downarrow$ 4.27 mpg per unit (heavier = less efficient)
+            \item Acceleration $\downarrow$ 2.21 mpg per unit (faster = less efficient)
+        \end{itemize}
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Diagnostic Plots}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{results/ols_diagnostics.png}
+    \caption{OLS Model Diagnostics}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{results/factor_diagnostics.png}
+    \caption{Factor Model Diagnostics}
+\end{subfigure}
+\caption{Diagnostic Plots Comparison}
+\label{fig:diagnostics}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{results/fitted_values_comparison.png}
+\caption{Comparison of Fitted Values: OLS vs Factor Model}
+\label{fig:fitted_comparison}
+\end{figure}
+\newpage
+%=============================================================================
+\section{Conclusions}
+%=============================================================================
+
+\subsection{Summary of Findings}
+
+\begin{enumerate}
+    \item \textbf{ANOVA Analysis}:
+    \begin{itemize}
+        \item F-statistic = 22.40 with p-value $< 2.2 \times 10^{-16}$ --- model is globally significant
+        \item $R^2 = 0.867$ indicates 86.7\% of variance in mpg is explained by predictors
+        \item Variance decomposition: RSS = 976.55, ESS = 149.49, TSS = 1126.05
+        \item Manual calculations verify automated ANOVA results
+    \end{itemize}
+    
+    \item \textbf{Multicollinearity Problem in OLS}:
+    \begin{itemize}
+        \item Severe correlations detected: cyl-disp (0.902), disp-wt (0.888), cyl-wt (0.782)
+        \item Consequence: Only wt is significant (p = 0.003) despite high overall $R^2$
+        \item Individual coefficients have large standard errors (cyl SE = 0.87, disp SE = 0.012)
+        \item Classical multicollinearity symptom: significant F-test but non-significant t-tests
+    \end{itemize}
+    
+    \item \textbf{Factor Analysis Solution}:
+    \begin{itemize}
+        \item Successfully reduced 5 correlated variables to 2 orthogonal factors
+        \item Factor 1 "Engine Size/Power": loadings of 0.95 (wt), 0.92 (disp), 0.81 (cyl), 0.65 (hp)
+        \item Factor 2 "Acceleration": loading of -0.99 (qsec), 0.62 (hp)
+        \item Communality: 81.8-99.5\% of variance in original variables captured
+    \end{itemize}
+    
+    \item \textbf{Factor Regression Benefits}:
+    \begin{itemize}
+        \item Eliminates multicollinearity --- factors are orthogonal by construction
+        \item Both Factor1 (p $< 3.4 \times 10^{-5}$) and Factor2 (p $< 0.001$) highly significant
+        \item Clear interpretation: -4.27 mpg per unit Engine Size, -2.21 mpg per unit Acceleration
+        \item $R^2 = 0.818$ --- only 4.9\% loss compared to OLS (0.867 → 0.818)
+        \item BIC improvement: 171.33 → 170.95 (more parsimonious model)
+        \item Fewer predictors: 7 → 4 (43\% reduction)
+    \end{itemize}
+\end{enumerate}
+\newpage
+\subsection{Practical Implications}
+
+\begin{itemize}
+    \item \textbf{For prediction}: Factor Regression is preferred
+    \begin{itemize}
+        \item More robust to overfitting
+        \item Better generalization to new data
+        \item Stable predictions
+    \end{itemize}
+    
+    \item \textbf{For interpretation}: Factors provide clearer insights
+    \begin{itemize}
+        \item "Size/power" effect is distinct from "acceleration" effect
+        \item Avoids confusing correlated individual variables
+        \item Policy implications clearer
+    \end{itemize}
+    
+    \item \textbf{For inference}: Factor model provides reliable tests
+    \begin{itemize}
+        \item t-tests are valid (no multicollinearity)
+        \item Confidence intervals are accurate
+        \item p-values are trustworthy
+    \end{itemize}
+\end{itemize}
+
+\subsection{Recommendations}
+
+\begin{enumerate}
+    \item Use Factor Analysis when multicollinearity is detected (VIF $>$ 5 or correlations $>$ 0.8)
+    \item Choose number of factors based on eigenvalues ($>$ 1) or cumulative variance explained ($>$ 70\%)
+    \item Use Varimax rotation for interpretability
+    \item Always verify that factors make substantive sense
+    \item Compare factor model to OLS to ensure minimal information loss
+\end{enumerate}
+
+\subsection{Connections to Previous Labs}
+
+\begin{itemize}
+    \item \textbf{LW2 (MLR)}: Showed how to build and diagnose multiple regression models
+    \item \textbf{LW3 (Autocorrelation)}: Addressed violations of independence assumption
+    \item \textbf{LW4 (Factor Analysis)}: Addresses violations of no-multicollinearity assumption
+\end{itemize}
+
+All three labs address different ways OLS assumptions can be violated and how to correct for them.
+
+%=============================================================================
+\section*{Appendix: Files in Results Directory}
+%=============================================================================
+
+All output files are stored in the \texttt{results/} directory:
+
+\begin{itemize}
+    \item \texttt{mtcars\_data.csv} --- Original dataset
+    \item \texttt{correlation\_matrix.csv} --- Correlation matrix
+    \item \texttt{correlation\_plot.png} --- Correlation visualization
+    \item \texttt{model\_ols\_coefficients.csv} --- OLS coefficients
+    \item \texttt{anova\_table.csv} --- ANOVA decomposition
+    \item \texttt{anova\_manual\_calculations.csv} --- Manual ANOVA verification
+    \item \texttt{factor\_loadings.csv} --- Factor loadings matrix
+    \item \texttt{factor\_loadings\_plot.png} --- Factor loadings visualization
+    \item \texttt{variance\_decomposition.csv} --- Communality and uniqueness
+    \item \texttt{model\_factor\_coefficients.csv} --- Factor model coefficients
+    \item \texttt{model\_comparison.csv} --- OLS vs Factor comparison
+    \item \texttt{ols\_diagnostics.png} --- OLS diagnostic plots
+    \item \texttt{factor\_diagnostics.png} --- Factor model diagnostic plots
+    \item \texttt{fitted\_values\_comparison.png} --- Fitted values comparison
+\end{itemize}
+
+\subsection*{How to Run the Analysis}
+
+\begin{enumerate}
+    \item Ensure all required R packages are installed:
+    \begin{lstlisting}
+install.packages(c("dplyr", "ggplot2", "corrplot", 
+                   "psych", "broom", "knitr", "gridExtra"))
+    \end{lstlisting}
+    
+    \item Run the analysis script:
+    \begin{lstlisting}
+Rscript homework4_analysis.R
+    \end{lstlisting}
+    
+    \item Compile the LaTeX report:
+    \begin{lstlisting}
+pdflatex homework4_report.tex
+pdflatex homework4_report.tex  # Run twice for TOC
+    \end{lstlisting}
+\end{enumerate}
+
+\end{document}

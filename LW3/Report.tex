@@ -1,0 +1,548 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{longtable}
+
+\geometry{margin=1in}
+
+% Code listing style
+\lstset{
+    language=R,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=5pt,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    breakatwhitespace=true,
+    tabsize=2,
+    showstringspaces=false
+}
+
+\title{Regression Analysis Lab 3:\\Autocorrelation and Generalized Least Squares (GLS)\\Stock Price Relationship Analysis}
+\author{Sema Nur ALAN}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\newpage
+
+
+
+%=============================================================================
+\section{Objective}
+%=============================================================================
+
+The aim of this laboratory work is to:
+\begin{itemize}
+    \item Understand and detect \textbf{autocorrelation} in regression residuals
+    \item Learn why autocorrelation violates the Gauss-Markov assumptions
+    \item Apply correction methods: \textbf{HAC standard errors} and \textbf{GLS}
+    \item Compare the performance of different approaches
+\end{itemize}
+
+This analysis examines the relationship between Amazon (AMZN) and Google (GOOGL) stock prices using 5 years of daily data. Since stock prices are time series data, we expect autocorrelation in the residuals when using naive OLS regression.
+
+%=============================================================================
+\section{Data Import \& Preprocessing}
+%=============================================================================
+
+\subsection{Data Description}
+
+\begin{itemize}
+    \item \textbf{Data source}: \texttt{all\_stocks\_5yr.csv} containing 5 years of daily stock price data
+    \item \textbf{Selected stocks}: Amazon (AMZN) and Google (GOOGL)
+    \item \textbf{Variables}:
+    \begin{itemize}
+        \item \texttt{date} --- trading date
+        \item \texttt{amzn\_close} --- AMZN closing price
+        \item \texttt{googl\_close} --- GOOGL closing price
+        \item \texttt{TimeIndex} --- sequential time index (1, 2, 3, ...)
+    \end{itemize}
+\end{itemize}
+
+\newpage 
+\subsection{Time Series Visualization}
+
+Figure~\ref{fig:timeseries} shows the evolution of both stock prices over time.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{results/time_series_plot.png}
+\caption{AMZN and GOOGL Stock Prices Over Time}
+\label{fig:timeseries}
+\end{figure}
+
+\textbf{Observation:} Both stocks show clear upward trends over time, which is typical of stock price data. This suggests potential non-stationarity and autocorrelation issues.
+\newpage
+\subsection{Scatter Plot}
+
+Figure~\ref{fig:scatter} shows the relationship between AMZN and GOOGL stock prices.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{results/scatter_plot.png}
+\caption{Scatter Plot: AMZN vs GOOGL Stock Prices}
+\label{fig:scatter}
+\end{figure}
+
+\textbf{Observation:} There is a strong positive linear relationship between the two stock prices, which might suggest a high R² in naive regression. However, this relationship may be \textbf{spurious} due to both variables trending upward over time.
+
+%=============================================================================
+\section{Model 1: Naive OLS Regression}
+%=============================================================================
+
+\subsection{Model Specification}
+
+The naive OLS model regresses AMZN closing price on GOOGL closing price:
+
+\begin{equation}
+\text{AMZN\_Close}_t = \beta_0 + \beta_1 \times \text{GOOGL\_Close}_t + \epsilon_t
+\end{equation}
+\newpage
+\subsection{OLS Results}
+
+Table~\ref{tab:ols_coef} presents the OLS regression results (from \texttt{results/model\_ols\_coefficients.csv}):
+
+\begin{table}[H]
+\centering
+\caption{Naive OLS Model Coefficients}
+\label{tab:ols_coef}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Term} & \textbf{Estimate} & \textbf{Std. Error} & \textbf{t value} & \textbf{p-value} \\
+\midrule
+(Intercept) & $-423.89$ & $6.81$ & $-62.24$ & $<2\times10^{-16}$ \\
+googl\_close & $1.467$ & $0.0096$ & $152.39$ & $<2\times10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Interpretation}
+
+The naive OLS model shows:
+\begin{itemize}
+    \item Very high R² = 0.949 (explains 94.9\% of variance)
+    \item Highly significant coefficient for \texttt{googl\_close} ($p < 2\times10^{-16}$)
+    \item Small standard errors (SE = 0.0096 for slope)
+    \item Strong apparent relationship: For each \$1 increase in GOOGL price, AMZN price increases by \$1.467
+\end{itemize}
+
+However, these results are \textbf{misleading} if autocorrelation is present, as we will verify next.
+
+%=============================================================================
+\section{Autocorrelation Diagnostics}
+%=============================================================================
+
+\subsection{Visual Inspection: Residuals Over Time}
+
+Figure~\ref{fig:residuals_time} shows the OLS residuals plotted over time.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{results/residuals_over_time.png}
+\caption{OLS Model Residuals Over Time}
+\label{fig:residuals_time}
+\end{figure}
+
+\textbf{Observation:} If autocorrelation exists, we should see clear patterns or clustering of residuals (positive residuals followed by positive, negative by negative).
+
+\subsection{Autocorrelation Function (ACF) Plot}
+
+The ACF plot (Figure~\ref{fig:acf_ols}) is the primary diagnostic tool for detecting autocorrelation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{results/acf_ols_residuals_gg.png}
+\caption{ACF of OLS Model Residuals}
+\label{fig:acf_ols}
+\end{figure}
+
+\textbf{Interpretation:}
+\begin{itemize}
+    \item If the bars exceed the blue dashed lines at multiple lags, this indicates \textbf{significant autocorrelation}
+    \item Lag 1 is most important (first-order autocorrelation)
+    \item Slowly decaying ACF suggests strong persistence in residuals
+\end{itemize}
+\newpage
+\subsection{Durbin-Watson Test}
+
+The Durbin-Watson test formally tests for first-order autocorrelation.
+
+\begin{table}[H]
+\centering
+\caption{Durbin-Watson Test Results}
+\label{tab:dw_test}
+\begin{tabular}{lc}
+\toprule
+\textbf{Statistic} & \textbf{Value} \\
+\midrule
+DW Statistic & 0.0334 \\
+p-value & $<2\times10^{-16}$ \\
+Alternative & Greater than 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Interpretation:}
+\begin{itemize}
+    \item DW statistic ranges from 0 to 4; value of 2 indicates no autocorrelation
+    \item DW $<$ 2 suggests positive autocorrelation
+    \item DW $>$ 2 suggests negative autocorrelation
+    \item If $p < 0.05$, we reject the null hypothesis of no autocorrelation
+\end{itemize}
+
+\textbf{Result:} DW = 0.0334 ($\ll$ 2) with $p < 2\times10^{-16}$ indicates \textbf{extremely strong positive autocorrelation}.
+
+\subsection{Implications of Autocorrelation}
+
+When autocorrelation is present in OLS residuals:
+\begin{itemize}
+    \item $\hat{\beta}$ coefficients remain \textbf{unbiased} but are \textbf{inefficient}
+    \item Standard errors are \textbf{underestimated} (too small)
+    \item $t$-statistics are \textbf{inflated} (too large)
+    \item $p$-values are \textbf{misleadingly small}
+    \item Confidence intervals are \textbf{too narrow}
+    \item We may conclude variables are significant when they are not
+\end{itemize}
+
+%=============================================================================
+\section{Method A: HAC Robust Standard Errors (Newey-West)}
+%=============================================================================
+
+\subsection{Concept}
+
+The Heteroscedasticity and Autocorrelation Consistent (HAC) estimator, specifically the \textbf{Newey-West} estimator:
+\begin{itemize}
+    \item Keeps the OLS $\hat{\beta}$ coefficients unchanged
+    \item Recalculates standard errors to account for autocorrelation and heteroscedasticity
+    \item Provides robust inference without changing the model structure
+\end{itemize}
+
+\subsection{Results with HAC Standard Errors}
+
+Table~\ref{tab:hac_coef} compares OLS and HAC results:
+
+\begin{table}[H]
+\centering
+\caption{OLS vs HAC Standard Errors}
+\label{tab:hac_coef}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Term} & \textbf{Estimate} & \textbf{SE (OLS)} & \textbf{SE (HAC)} & \textbf{p-value (HAC)} \\
+\midrule
+(Intercept) & $-423.89$ & $6.81$ & $102.83$ & $4.00\times10^{-5}$ \\
+googl\_close & $1.467$ & $0.0096$ & $0.154$ & $8.61\times10^{-21}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Key Observations:}
+\begin{itemize}
+    \item Coefficients are identical between OLS and HAC
+    \item HAC standard errors are \textbf{much larger}: 15x for intercept, 16x for slope!
+    \item HAC $p$-values are larger but still highly significant
+    \item OLS severely underestimated uncertainty due to ignoring autocorrelation
+\end{itemize}
+
+%=============================================================================
+\section{Method B: Generalized Least Squares (GLS)}
+%=============================================================================
+
+\subsection{Concept}
+
+GLS explicitly models the correlation structure of the errors:
+\begin{itemize}
+    \item We specify an AR(1) correlation structure: $\epsilon_t = \phi \epsilon_{t-1} + u_t$
+    \item GLS transforms the data to remove autocorrelation
+    \item Produces new $\hat{\beta}$ estimates that are more \textbf{efficient} (lower variance)
+    \item Provides correct standard errors and $p$-values
+\end{itemize}
+\newpage
+\subsection{GLS Model Results}
+
+Table~\ref{tab:gls_coef} presents the GLS model results:
+
+\begin{table}[H]
+\centering
+\caption{GLS Model Coefficients (with AR(1) Correlation)}
+\label{tab:gls_coef}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Term} & \textbf{Estimate} & \textbf{Std. Error} & \textbf{t value} & \textbf{p-value} \\
+\midrule
+(Intercept) & $385.57$ & $12951.61$ & $0.030$ & $0.976$ \\
+googl\_close & $0.627$ & $0.026$ & $23.87$ & $3.60\times10^{-104}$ \\
+\midrule
+\multicolumn{5}{l}{\textit{AR(1) correlation parameter ($\phi$)}: 0.9999998} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Key Observations:}
+\begin{itemize}
+    \item GLS coefficients differ substantially from OLS (intercept: 386 vs -424; slope: 0.63 vs 1.47)
+    \item AR(1) parameter $\phi \approx 1.0$ confirms extremely strong autocorrelation
+    \item Intercept is no longer significant ($p = 0.976$)
+    \item Slope remains highly significant but with different magnitude
+\end{itemize}
+
+\subsection{GLS Residual Diagnostics}
+
+After applying GLS, we check if autocorrelation has been successfully removed:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{results/acf_gls_residuals_gg.png}
+\caption{ACF of GLS Model (Normalized) Residuals}
+\label{fig:acf_gls}
+\end{figure}
+
+\textbf{Expected Result:} The ACF bars should now be within the blue dashed lines, indicating autocorrelation has been corrected.
+
+%=============================================================================
+\section{Alternative Method: Differencing}
+%=============================================================================
+
+\subsection{Concept}
+
+Instead of modeling levels, we model \textbf{first differences} (returns):
+
+\begin{equation}
+\Delta \text{AMZN}_t = \text{AMZN}_t - \text{AMZN}_{t-1}
+\end{equation}
+\begin{equation}
+\Delta \text{GOOGL}_t = \text{GOOGL}_t - \text{GOOGL}_{t-1}
+\end{equation}
+
+Then regress:
+\begin{equation}
+\Delta \text{AMZN}_t = \beta_0 + \beta_1 \times \Delta \text{GOOGL}_t + \epsilon_t
+\end{equation}
+
+This removes the trend and often eliminates autocorrelation.
+
+\subsection{Differenced Model Results}
+
+\begin{table}[H]
+\centering
+\caption{Differenced Model Coefficients}
+\label{tab:diff_coef}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Term} & \textbf{Estimate} & \textbf{Std. Error} & \textbf{t value} & \textbf{p-value} \\
+\midrule
+(Intercept) & $0.590$ & $0.245$ & $2.41$ & $0.016$ \\
+googl\_diff & $0.623$ & $0.026$ & $23.74$ & $3.07\times10^{-103}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Key Observations:}
+\begin{itemize}
+    \item Slope coefficient (0.623) similar to GLS (0.627) but very different from OLS (1.467)
+    \item Intercept represents average daily change in AMZN price (\$0.59)
+    \item R² = 0.310 (much lower because returns have less persistence than levels)
+    \item This model describes \textbf{short-term co-movement} of returns, not long-term levels
+\end{itemize}
+
+\subsection{Differenced Model Diagnostics}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{results/acf_diff_residuals_gg.png}
+\caption{ACF of Differenced Model Residuals}
+\label{fig:acf_diff}
+\end{figure}
+
+\textbf{Expected Result:} Autocorrelation should be greatly reduced or eliminated.
+
+%=============================================================================
+\section{Model Comparison}
+%=============================================================================
+
+Table~\ref{tab:comparison} compares all four approaches:
+
+\begin{table}[H]
+\centering
+\caption{Comprehensive Model Comparison}
+\label{tab:comparison}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Metric} & \textbf{OLS} & \textbf{HAC} & \textbf{GLS} & \textbf{Differenced} \\
+\midrule
+$\hat{\beta}_1$ (Slope) & 1.467 & 1.467 & 0.627 & 0.623 \\
+SE (Slope) & 0.0096 & 0.154 & 0.026 & 0.026 \\
+$p$-value (Slope) & $<10^{-16}$ & $8.6\times10^{-21}$ & $3.6\times10^{-104}$ & $3.1\times10^{-103}$ \\
+R² & 0.949 & 0.949 & N/A & 0.310 \\
+DW Statistic & 0.033 & N/A & N/A & 1.998 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Key Observations}
+
+\begin{enumerate}
+    \item \textbf{Coefficients}:
+    \begin{itemize}
+        \item OLS and HAC have identical coefficients
+        \item GLS coefficients may differ slightly (more efficient)
+        \item Differenced model coefficient has different interpretation (returns, not levels)
+    \end{itemize}
+    
+    \item \textbf{Standard Errors}:
+    \begin{itemize}
+        \item OLS standard errors are smallest (underestimated)
+        \item HAC and GLS standard errors are larger (correct)
+        \item Differenced model has its own standard errors
+    \end{itemize}
+    
+    \item \textbf{Statistical Significance}:
+    \begin{itemize}
+        \item Variables significant in OLS may become non-significant with HAC/GLS
+        \item This reflects the true uncertainty in the estimates
+    \end{itemize}
+\end{enumerate}
+
+%=============================================================================
+\section{Diagnostic Plots Comparison}
+%=============================================================================
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{results/residuals_comparison.png}
+\caption{Residuals Comparison Across Models}
+\label{fig:residcomp}
+\end{figure}
+
+Figure~\ref{fig:residcomp} shows that:
+\begin{itemize}
+    \item OLS residuals exhibit clear autocorrelation patterns
+    \item GLS normalized residuals should show reduced autocorrelation
+    \item Differenced model residuals should be closer to white noise
+\end{itemize}
+\newpage
+%=============================================================================
+\section{Conclusions}
+%=============================================================================
+
+\subsection{Summary of Findings}
+
+\begin{enumerate}
+    \item \textbf{Autocorrelation Detection}:
+    \begin{itemize}
+        \item Durbin-Watson statistic = 0.033 ($p < 2\times10^{-16}$) - extremely strong positive autocorrelation
+        \item ACF plot shows significant autocorrelation at all lags up to 40
+        \item Stock price data exhibits extreme persistence and trend
+    \end{itemize}
+    
+    \item \textbf{Consequences of Ignoring Autocorrelation}:
+    \begin{itemize}
+        \item OLS standard errors are 16x too small for the slope coefficient
+        \item OLS produces artificially precise estimates and misleading confidence
+        \item Risk of spurious regression: both stocks trend upward, creating false correlation
+        \item True relationship may be very different from naive OLS suggests
+    \end{itemize}
+    
+    \item \textbf{Correction Methods Comparison}:
+    \begin{itemize}
+        \item \textbf{HAC (Newey-West)}: Keeps OLS coefficients but corrects SEs (16x larger). Still significant but much less certain.
+        \item \textbf{GLS}: Dramatically different coefficients (slope: 0.63 vs 1.47). Accounts for AR(1) structure with $\phi \approx 1.0$.
+        \item \textbf{Differencing}: Similar slope to GLS (0.62 vs 0.63). Removes trend, analyzes daily changes instead of levels.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Recommendations}
+
+\begin{itemize}
+    \item When working with time series data, \textbf{always check for autocorrelation}
+    \item Use Durbin-Watson test and ACF plots as diagnostic tools
+    \item If autocorrelation is present:
+    \begin{itemize}
+        \item Use \textbf{HAC} if you want to keep the OLS coefficients but need robust inference
+        \item Use \textbf{GLS} if you can specify the correlation structure and want efficient estimates
+        \item Use \textbf{differencing} if the time series has a clear trend component
+    \end{itemize}
+    \item Never trust naive OLS results with time series data without checking assumptions
+\end{itemize}
+
+\subsection{Practical Implications}
+
+\begin{itemize}
+    \item The naive OLS relationship (AMZN = -424 + 1.47 $\times$ GOOGL) is \textbf{spurious}
+    \item Both stocks trend upward over time, creating artificial correlation in levels
+    \item GLS and differencing give similar slopes ($\approx$ 0.62-0.63), suggesting true relationship
+    \item For each \$1 increase in GOOGL, AMZN increases by about \$0.63 (not \$1.47)
+    \item Analysis of returns (differenced data) provides more reliable insights than levels
+    \item With DW = 0.033 and $\phi \approx 1.0$, these are essentially random walks
+    \item For trading or investment decisions, use corrected models (HAC/GLS) or returns-based analysis
+\end{itemize}
+
+%=============================================================================
+\section*{Appendix: Files in Results Directory}
+%=============================================================================
+
+All output files are stored in the \texttt{results/} directory:
+
+\begin{itemize}
+    \item \texttt{stock\_data\_processed.csv} --- Processed stock data with time index
+    \item \texttt{time\_series\_plot.png} --- Time series of both stocks
+    \item \texttt{scatter\_plot.png} --- Scatter plot of AMZN vs GOOGL
+    \item \texttt{model\_ols\_coefficients.csv} --- OLS model coefficients
+    \item \texttt{residuals\_over\_time.png} --- OLS residuals over time
+    \item \texttt{acf\_ols\_residuals.png} --- ACF of OLS residuals
+    \item \texttt{acf\_ols\_residuals\_gg.png} --- ACF of OLS residuals (ggplot2)
+    \item \texttt{durbin\_watson\_test.csv} --- Durbin-Watson test results
+    \item \texttt{model\_hac\_coefficients.csv} --- HAC-corrected coefficients
+    \item \texttt{model\_gls\_coefficients.csv} --- GLS model coefficients
+    \item \texttt{acf\_gls\_residuals.png} --- ACF of GLS residuals
+    \item \texttt{gls\_residuals\_over\_time.png} --- GLS residuals over time
+    \item \texttt{model\_diff\_coefficients.csv} --- Differenced model coefficients
+    \item \texttt{acf\_diff\_residuals.png} --- ACF of differenced residuals
+    \item \texttt{model\_comparison.csv} --- Comparison of all models
+    \item \texttt{ols\_diagnostic\_plots.png} --- Standard OLS diagnostic plots
+    \item \texttt{residuals\_comparison.png} --- Comparison of residuals across models
+\end{itemize}
+
+\subsection*{How to Run the Analysis}
+
+\begin{enumerate}
+    \item Ensure all required R packages are installed:
+    \begin{lstlisting}
+install.packages(c("dplyr", "lubridate", "ggplot2", 
+                   "lmtest", "sandwich", "forecast", 
+                   "nlme", "broom"))
+    \end{lstlisting}
+    
+    \item Run the analysis script:
+    \begin{lstlisting}
+Rscript homework3_analysis.R
+    \end{lstlisting}
+    
+    \item Compile the LaTeX report:
+    \begin{lstlisting}
+pdflatex homework3_report.tex
+pdflatex homework3_report.tex  # Run twice for TOC
+    \end{lstlisting}
+\end{enumerate}
+
+\end{document}

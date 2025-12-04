@@ -1,0 +1,6 @@
+"Metric","Model1_With_PD","Model2_Without_PD"
+"R-squared",0.7826,0.7256
+"Adjusted R-squared",0.7823,0.7252
+"AIC",55877.78,58412.32
+"BIC",56001.81,58529.06
+"Residual Std. Error",3.1427,3.5306

@@ -1,0 +1,483 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{longtable}
+
+\geometry{margin=1in}
+
+% Code listing style
+\lstset{
+    language=R,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=5pt,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    breakatwhitespace=true,
+    tabsize=2,
+    showstringspaces=false
+}
+
+\title{Regression Analysis Lab 2:\\Multiple Linear Regression\\Interest Rate Model}
+\author{Sema Nur ALAN}
+\date{\ December 3, 2025}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\newpage
+
+%=============================================================================
+\section{Objective}
+%=============================================================================
+
+The aim of this laboratory work is to perform a multiple linear regression (MLR) analysis to predict the \textbf{interest rate} (Loan\_Interest) assigned to clients based on various loan and client characteristics. 
+
+The analysis compares two models:
+\begin{itemize}
+    \item \textbf{Model 1}: Includes Probability\_of\_Default as a predictor
+    \item \textbf{Model 2}: Excludes Probability\_of\_Default
+\end{itemize}
+
+The goal is to understand which factors significantly influence the interest rate and to verify if the Gauss-Markov theorem conditions are met.
+
+%=============================================================================
+\section{Data Import \& Preprocessing}
+%=============================================================================
+
+\begin{itemize}
+    \item \textbf{Data source}: \texttt{data.csv} containing loan records for 10,893 clients.
+    \item \textbf{R packages used}: \texttt{tidyverse}, \texttt{broom}, \texttt{car}, \texttt{lmtest}, \texttt{sandwich}
+    \item \textbf{Encoding}: UTF-8 with standardized column names
+    \item \textbf{Rows after removing NAs}: 10,893 complete observations
+\end{itemize}
+
+\subsection{Variables Selected}
+
+\begin{itemize}
+    \item \textbf{Dependent variable (Y)}: \texttt{Loan\_Interest} --- the interest rate assigned to the client
+    \item \textbf{Independent variables (X)}:
+    \begin{itemize}
+        \item \texttt{Loan\_Amount} --- loan amount requested
+        \item \texttt{Loan\_Duration} --- loan term in months
+        \item \texttt{Family\_income} --- total family income
+        \item \texttt{Individual\_monthly\_income} --- client's individual monthly income
+        \item \texttt{Credit\_Rating\_Numerical} --- numerical credit rating score
+        \item \texttt{Age} --- client's age
+        \item \texttt{Education} --- education level (categorical)
+        \item \texttt{Gender} --- client's gender (categorical)
+        \item \texttt{Probability\_of\_Default} --- estimated default probability (Model 1 only)
+    \end{itemize}
+\end{itemize}
+
+%=============================================================================
+\section{Regression Models}
+%=============================================================================
+
+\subsection{Model 1: With Probability of Default}
+
+\textbf{Model Formula:}
+\begin{equation}
+\begin{split}
+\text{Loan\_Interest} = \beta_0 &+ \beta_1 \times \text{Loan\_Amount} + \beta_2 \times \text{Loan\_Duration} \\
+&+ \beta_3 \times \text{Family\_income} + \beta_4 \times \text{Individual\_monthly\_income} \\
+&+ \beta_5 \times \text{Credit\_Rating\_Numerical} + \beta_6 \times \text{Age} \\
+&+ \beta_7 \times \text{Education} + \beta_8 \times \text{Gender} \\
+&+ \beta_9 \times \text{Probability\_of\_Default} + \epsilon
+\end{split}
+\end{equation}
+
+\subsection{Model 2: Without Probability of Default}
+
+\textbf{Model Formula:}
+\begin{equation}
+\begin{split}
+\text{Loan\_Interest} = \beta_0 &+ \beta_1 \times \text{Loan\_Amount} + \beta_2 \times \text{Loan\_Duration} \\
+&+ \beta_3 \times \text{Family\_income} + \beta_4 \times \text{Individual\_monthly\_income} \\
+&+ \beta_5 \times \text{Credit\_Rating\_Numerical} + \beta_6 \times \text{Age} \\
+&+ \beta_7 \times \text{Education} + \beta_8 \times \text{Gender} + \epsilon
+\end{split}
+\end{equation}
+
+%=============================================================================
+\section{Model Comparison Summary}
+%=============================================================================
+
+Table~\ref{tab:comparison} presents the comparison metrics for both models:
+
+\begin{table}[H]
+\centering
+\caption{Model Comparison Summary (from \texttt{results/model\_comparison.csv})}
+\label{tab:comparison}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Metric} & \textbf{Model 1 (with PD)} & \textbf{Model 2 (without PD)} \\
+\midrule
+R-squared & 0.7826 & 0.7256 \\
+Adjusted R-squared & 0.7823 & 0.7252 \\
+AIC & 55877.78 & 58412.32 \\
+BIC & 56001.81 & 58529.06 \\
+Residual Std. Error & 3.1427 & 3.5306 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Key Findings:}
+\begin{itemize}
+    \item Model 1 explains \textbf{78.26\%} of variance in interest rate
+    \item Model 2 explains \textbf{72.56\%} of variance
+    \item Including Probability\_of\_Default improves $R^2$ by \textbf{5.7 percentage points}
+    \item Model 1 has lower AIC (55877.78 vs 58412.32), indicating better fit
+\end{itemize}
+\newpage
+%=============================================================================
+\section{Model 1 Coefficients}
+%=============================================================================
+
+Table~\ref{tab:model1coef} shows the coefficients for Model 1 (from \texttt{results/model1\_coefficients.csv}):
+
+\begin{table}[H]
+\centering
+\caption{Model 1 Coefficients (with Probability of Default)}
+\label{tab:model1coef}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Term} & \textbf{Estimate} & \textbf{Std. Error} & \textbf{t value} & \textbf{p-value} \\
+\midrule
+(Intercept) & 34.0037 & 1.9057 & 17.84 & $<2\times10^{-16}$ \\
+Loan\_Amount & -0.00037 & 0.000012 & -32.18 & $<2\times10^{-16}$ \\
+Loan\_Duration & -0.0149 & 0.0020 & -7.39 & $1.57\times10^{-13}$ \\
+Family\_income & 0.00070 & 0.000078 & 8.96 & $3.82\times10^{-19}$ \\
+Individual\_monthly\_income & -0.00193 & 0.000091 & -21.31 & $<2\times10^{-16}$ \\
+Credit\_Rating\_Numerical & -1.3748 & 0.0180 & -76.43 & $<2\times10^{-16}$ \\
+Age & -0.0134 & 0.0029 & -4.68 & $2.88\times10^{-6}$ \\
+\textbf{Probability\_of\_Default} & \textbf{48.5701} & \textbf{0.9095} & \textbf{53.40} & $<\mathbf{2\times10^{-16}}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Note:} Education and Gender dummy variables are not shown (not statistically significant).
+
+\subsection{Interpretation of Significant Coefficients (Model 1)}
+
+\begin{itemize}
+    \item \textbf{Probability\_of\_Default} ($\hat{\beta} = 48.57$, $p < 0.001$): For each 0.01 (1\%) increase in the probability of default, the interest rate increases by approximately 0.49 percentage points, holding all other variables constant.
+    
+    \item \textbf{Credit\_Rating\_Numerical} ($\hat{\beta} = -1.37$, $p < 0.001$): For each one-point increase in credit rating score, the interest rate decreases by approximately 1.37 percentage points. Higher credit scores lead to lower interest rates.
+    
+    \item \textbf{Individual\_monthly\_income} ($\hat{\beta} = -0.0019$, $p < 0.001$): For each additional unit of monthly income, the interest rate decreases slightly, indicating that higher-income clients receive better rates.
+    
+    \item \textbf{Loan\_Amount} ($\hat{\beta} = -0.00037$, $p < 0.001$): Larger loans are associated with slightly lower interest rates.
+\end{itemize}
+\newpage
+%=============================================================================
+\section{Model 2 Coefficients}
+%=============================================================================
+
+Table~\ref{tab:model2coef} shows the coefficients for Model 2 (from \texttt{results/model2\_coefficients.csv}):
+
+\begin{table}[H]
+\centering
+\caption{Model 2 Coefficients (without Probability of Default)}
+\label{tab:model2coef}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Term} & \textbf{Estimate} & \textbf{Std. Error} & \textbf{t value} & \textbf{p-value} \\
+\midrule
+(Intercept) & 45.5466 & 2.1271 & 21.41 & $<2\times10^{-16}$ \\
+Loan\_Amount & -0.00037 & 0.000013 & -28.48 & $<2\times10^{-16}$ \\
+Loan\_Duration & -0.0202 & 0.0023 & -8.91 & $5.67\times10^{-19}$ \\
+Family\_income & -0.00011 & 0.000087 & -1.25 & 0.211 \\
+Individual\_monthly\_income & -0.00068 & 0.000098 & -6.90 & $5.33\times10^{-12}$ \\
+Credit\_Rating\_Numerical & -2.0062 & 0.0152 & -131.75 & $<2\times10^{-16}$ \\
+Age & -0.0210 & 0.0032 & -6.54 & $6.25\times10^{-11}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Interpretation of Significant Coefficients (Model 2)}
+
+\begin{itemize}
+    \item \textbf{Credit\_Rating\_Numerical} ($\hat{\beta} = -2.01$, $p < 0.001$): Without including Probability\_of\_Default, the effect of credit rating is stronger. Each one-point increase in credit score decreases the interest rate by approximately 2.01 percentage points.
+    
+    \item \textbf{Loan\_Duration} ($\hat{\beta} = -0.0202$, $p < 0.001$): Longer loan terms are associated with slightly lower interest rates.
+\end{itemize}
+\newpage
+%=============================================================================
+\section{Gauss-Markov Conditions Check}
+%=============================================================================
+
+\subsection{Multicollinearity (VIF Analysis)}
+
+The Variance Inflation Factor (VIF) measures multicollinearity. A VIF $> 5$ indicates moderate multicollinearity, and VIF $> 10$ indicates severe multicollinearity.
+
+\begin{table}[H]
+\centering
+\caption{VIF Values for Both Models}
+\label{tab:vif}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Variable} & \textbf{Model 1 VIF} & \textbf{Model 2 VIF} \\
+\midrule
+Loan\_Amount & 2.49 & 2.49 \\
+Loan\_Duration & 2.16 & 2.16 \\
+Family\_income & 3.40 & 3.27 \\
+Individual\_monthly\_income & 3.54 & 3.31 \\
+Credit\_Rating\_Numerical & 2.05 & 1.17 \\
+Age & 1.15 & 1.15 \\
+Education & 1.16 & 1.15 \\
+Gender & 1.12 & 1.12 \\
+Probability\_of\_Default & 1.99 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion:} All VIF values are below 5, indicating \textbf{no significant multicollinearity} in either model. The $\hat{\beta}$ coefficient estimates are reliable.
+
+\subsection{Homoscedasticity (Breusch-Pagan Test)}
+
+The Breusch-Pagan test checks whether the variance of residuals is constant.
+
+\begin{table}[H]
+\centering
+\caption{Breusch-Pagan Test Results}
+\label{tab:bptest}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Model} & \textbf{BP Statistic} & \textbf{p-value} \\
+\midrule
+Model 1 (with PD) & 1351.7 & $< 2.2 \times 10^{-16}$ \\
+Model 2 (without PD) & 949.1 & $< 2.2 \times 10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion:} Both p-values are less than 0.05, indicating \textbf{heteroscedasticity is present} in both models. The variance of errors is not constant. This violates one of the Gauss-Markov assumptions, meaning the OLS estimators may not be efficient (though they remain unbiased).
+\newpage
+\subsection{Normality of Residuals (Shapiro-Wilk Test)}
+
+The Shapiro-Wilk test checks if residuals follow a normal distribution.
+
+\begin{table}[H]
+\centering
+\caption{Shapiro-Wilk Test Results}
+\label{tab:swtest}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Model} & \textbf{W Statistic} & \textbf{p-value} \\
+\midrule
+Model 1 (with PD) & 0.9538 & $< 2.2 \times 10^{-16}$ \\
+Model 2 (without PD) & 0.9270 & $< 2.2 \times 10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion:} Both p-values are less than 0.05, indicating \textbf{residuals are not normally distributed}. However, with a large sample size ($n = 10,893$), the Central Limit Theorem ensures that inference based on the $t$-distribution remains approximately valid.
+
+\subsection{Autocorrelation (Durbin-Watson Test)}
+
+The Durbin-Watson test checks for autocorrelation in residuals.
+
+\begin{table}[H]
+\centering
+\caption{Durbin-Watson Test Results}
+\label{tab:dwtest}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Model} & \textbf{DW Statistic} & \textbf{p-value} \\
+\midrule
+Model 1 (with PD) & 1.9541 & 0.0083 \\
+Model 2 (without PD) & 1.9815 & 0.1667 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion:} DW values close to 2 indicate no autocorrelation. Model 2 shows no significant autocorrelation ($p = 0.167$), while Model 1 shows weak evidence ($p = 0.008$).
+\newpage
+%=============================================================================
+\section{Diagnostic Plots}
+%=============================================================================
+
+\subsection{Model 1 Diagnostic Plots}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{results/model1_residuals_vs_fitted.png}
+    \caption{Residuals vs Fitted}
+    \label{fig:m1resid}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{results/model1_qq_plot.png}
+    \caption{Normal Q-Q Plot}
+    \label{fig:m1qq}
+\end{subfigure}
+\caption{Model 1 Residual Diagnostics (Part 1)}
+\label{fig:model1diag1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{results/model1_scale_location.png}
+    \caption{Scale-Location Plot}
+    \label{fig:m1scale}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{results/model1_cooks_distance.png}
+    \caption{Cook's Distance}
+    \label{fig:m1cooks}
+\end{subfigure}
+\caption{Model 1 Residual Diagnostics (Part 2)}
+\label{fig:model1diag2}
+\end{figure}
+
+\textbf{Plot Interpretations (Model 1):}
+\begin{itemize}
+    \item \textbf{Residuals vs Fitted}: The spread of residuals shows some pattern (funnel shape), confirming heteroscedasticity detected by the BP test.
+    \item \textbf{Q-Q Plot}: Deviations from the diagonal line at the tails indicate non-normality of residuals.
+    \item \textbf{Scale-Location}: The non-horizontal red line confirms heteroscedasticity.
+    \item \textbf{Cook's Distance}: Most observations have low influence; a few outliers may warrant investigation.
+\end{itemize}
+
+\subsection{Model 2 Diagnostic Plots}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{results/model2_residuals_vs_fitted.png}
+    \caption{Residuals vs Fitted}
+    \label{fig:m2resid}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{results/model2_qq_plot.png}
+    \caption{Normal Q-Q Plot}
+    \label{fig:m2qq}
+\end{subfigure}
+\caption{Model 2 Residual Diagnostics (Part 1)}
+\label{fig:model2diag1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{results/model2_scale_location.png}
+    \caption{Scale-Location Plot}
+    \label{fig:m2scale}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{results/model2_cooks_distance.png}
+    \caption{Cook's Distance}
+    \label{fig:m2cooks}
+\end{subfigure}
+\caption{Model 2 Residual Diagnostics (Part 2)}
+\label{fig:model2diag2}
+\end{figure}
+
+\textbf{Plot Interpretations (Model 2):}
+\begin{itemize}
+    \item Similar patterns to Model 1, with heteroscedasticity and non-normality visible.
+    \item Model 2 shows more pronounced residual patterns, consistent with its lower $R^2$.
+\end{itemize}
+\newpage
+%=============================================================================
+\section{Conclusion}
+%=============================================================================
+
+\subsection{Summary of Findings}
+
+\begin{enumerate}
+    \item \textbf{Model Performance:}
+    \begin{itemize}
+        \item Model 1 (with Probability\_of\_Default): $R^2 = 0.7826$, AIC = 55877.78
+        \item Model 2 (without Probability\_of\_Default): $R^2 = 0.7256$, AIC = 58412.32
+        \item Including Probability\_of\_Default improves explanatory power by 5.7\%
+    \end{itemize}
+    
+    \item \textbf{Significant Predictors:}
+    \begin{itemize}
+        \item Both models: Loan\_Amount, Loan\_Duration, Individual\_monthly\_income, Credit\_Rating\_Numerical, Age
+        \item Model 1 only: Family\_income (becomes significant with PD), Probability\_of\_Default
+    \end{itemize}
+    
+    \item \textbf{Gauss-Markov Conditions:}
+    \begin{itemize}
+        \item \textbf{Multicollinearity}: $\checkmark$ Met (all VIF $< 5$)
+        \item \textbf{Homoscedasticity}: $\times$ Not met (BP test significant)
+        \item \textbf{Normality}: $\times$ Not met (Shapiro-Wilk test significant)
+        \item \textbf{No Autocorrelation}: $\checkmark$ Approximately met (DW $\approx 2$)
+    \end{itemize}
+    
+    \item \textbf{Model Comparison:}
+    \begin{itemize}
+        \item Model 1 performs better based on $R^2$, AIC, and BIC
+        \item Probability\_of\_Default is a highly significant predictor ($p < 0.001$, $\hat{\beta} = 48.57$)
+        \item Including PD substantially improves the model's predictive ability
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Recommendations}
+
+\begin{itemize}
+    \item \textbf{Use Model 1} when Probability\_of\_Default is available, as it provides better predictive performance.
+    \item Consider using \textbf{robust standard errors} (heteroscedasticity-consistent) due to the violation of homoscedasticity.
+    \item The large sample size ($n = 10,893$) mitigates concerns about non-normality through the Central Limit Theorem.
+    \item Credit rating is the most influential predictor of interest rates in both models.
+\end{itemize}
+
+\subsection{Policy Implications}
+
+\begin{itemize}
+    \item Clients with higher credit scores receive significantly lower interest rates.
+    \item Higher probability of default directly translates to higher interest rates.
+    \item Income levels (both individual and family) influence interest rate determination.
+    \item Loan amount and duration have small but statistically significant effects on interest rates.
+\end{itemize}
+
+%=============================================================================
+\section*{Appendix: Files in Results Directory}
+%=============================================================================
+
+All output files are stored in the \texttt{results/} directory:
+
+\begin{itemize}
+    \item \texttt{model1\_coefficients.csv} --- Model 1 coefficient estimates
+    \item \texttt{model2\_coefficients.csv} --- Model 2 coefficient estimates
+    \item \texttt{model\_comparison.csv} --- Model comparison metrics
+    \item \texttt{model1\_residuals\_vs\_fitted.png} --- Model 1 residual plot
+    \item \texttt{model1\_qq\_plot.png} --- Model 1 Q-Q plot
+    \item \texttt{model1\_scale\_location.png} --- Model 1 scale-location plot
+    \item \texttt{model1\_cooks\_distance.png} --- Model 1 Cook's distance plot
+    \item \texttt{model2\_residuals\_vs\_fitted.png} --- Model 2 residual plot
+    \item \texttt{model2\_qq\_plot.png} --- Model 2 Q-Q plot
+    \item \texttt{model2\_scale\_location.png} --- Model 2 scale-location plot
+    \item \texttt{model2\_cooks\_distance.png} --- Model 2 Cook's distance plot
+    \item \texttt{model1.rds} --- Saved R model object (Model 1)
+    \item \texttt{model2.rds} --- Saved R model object (Model 2)
+\end{itemize}
+
+\end{document}

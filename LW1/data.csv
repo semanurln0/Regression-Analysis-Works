@@ -1,0 +1,168 @@
+Number,Rank,Country,Regime_type,Overall_score,Score,Electoral_process_and_pluralism,Functioning_of_government,Political_participation,Political_culture,Civil_liberties
+1,Steady,Norway,Full democracy,9.81,Steady,10,9.64,10,10,9.41
+2,Steady,New Zealand,Full democracy,9.61,Steady,10,9.29,10,8.75,10
+3,Increase 1,Sweden,Full democracy,9.39,Steady,9.58,9.64,8.33,10,9.41
+4,Decrease 1,Iceland,Full democracy,9.38,Decrease 0.07,10,8.93,8.89,9.38,9.71
+5,Increase 3,Switzerland,Full democracy,9.32,Increase 0.18,9.58,9.29,8.33,10,9.41
+6,Decrease 1,Finland,Full democracy,9.3,Steady,10,9.64,7.78,9.38,9.71
+7,Decrease 1,Denmark,Full democracy,9.28,Steady,10,9.29,8.33,9.38,9.41
+8,Decrease 1,Ireland,Full democracy,9.19,Steady,10,8.21,8.33,10,9.41
+9,Steady,Netherlands,Full democracy,9,Steady,9.58,8.93,8.33,8.75,9.41
+10,Increase 1,Luxembourg,Full democracy,8.88,Increase 0.07,10,9.29,6.67,8.75,9.71
+11,Increase 3,Australia,Full democracy,8.85,Increase 0.19,10,8.57,7.22,8.75,9.71
+12,Decrease 2,Taiwan,Full democracy,8.78,Decrease 0.14,10,8.57,7.78,8.13,9.41
+13,Decrease 1,Germany,Full democracy,8.73,Decrease 0.07,9.58,8.21,8.33,8.13,9.41
+14,Decrease 1,Canada,Full democracy,8.69,Steady,10,8.21,8.89,7.5,8.82
+15,Decrease 1,Uruguay,Full democracy,8.67,Increase 0.01,10,9.29,7.78,6.88,9.41
+16,Steady,Japan,Full democracy,8.48,Increase 0.08,9.58,8.93,6.67,8.13,9.12
+17,Increase 1,United Kingdom,Full democracy,8.34,Increase 0.06,9.58,7.5,8.33,6.88,9.41
+18,Decrease 1,Costa Rica,Full democracy,8.29,Steady,9.58,7.5,7.78,6.88,9.71
+19,Decrease 1,Austria,Full democracy,8.28,Steady,9.58,7.5,8.89,6.88,8.53
+20,Steady,Mauritius,Full democracy,8.23,Increase 0.09,9.58,7.86,6.11,8.75,8.82
+21,Increase 6,Estonia,Full democracy,8.13,Increase 0.17,10,8.57,6.67,6.88,8.53
+22,Increase 2,Spain,Full democracy,8.13,Increase 0.06,9.58,7.5,7.22,7.5,8.82
+23,Increase 3,Czech Republic,Full democracy,8.08,Increase 0.11,9.58,6.43,7.78,7.5,9.12
+24,Increase 8,Portugal,Full democracy,8.08,Increase 0.33,9.58,7.14,6.11,8.75,8.82
+25,Decrease 5,Greece,Full democracy,8.07,Decrease 0.07,10,6.79,7.22,7.5,8.82
+26,Decrease 3,France,Flawed democracy,7.99,Decrease 0.08,9.58,7.5,7.78,6.88,8.24
+27,Increase 1,Malta,Flawed democracy,7.93,Steady,9.17,7.14,6.67,8.13,8.53
+28,Increase 1,United States,Flawed democracy,7.85,Steady,9.17,6.43,8.89,6.25,8.53
+29,Decrease 4,Chile,Flawed democracy,7.83,Decrease 0.15,9.58,7.86,6.67,5.63,9.41
+30,Increase 1,Slovenia,Flawed democracy,7.82,Increase 0.07,9.58,7.5,7.22,6.25,8.53
+31,Decrease 1,Israel,Flawed democracy,7.8,Steady,9.58,7.5,9.44,6.88,5.59
+32,Decrease 10,South Korea,Flawed democracy,7.75,Decrease 0.34,9.58,7.5,7.22,5.63,8.82
+33,Increase 4,Latvia,Flawed democracy,7.66,Increase 0.28,10,7.14,6.67,6.25,8.24
+34,Increase 2,Belgium,Flawed democracy,7.64,Steady,9.58,8.21,5,6.88,8.53
+35,Decrease 2,Botswana,Flawed democracy,7.63,Decrease 0.10,9.58,6.43,6.11,7.5,8.53
+36,Increase 3,Lithuania,Flawed democracy,7.59,Increase 0.28,10,7.14,6.67,5.63,8.53
+37,Decrease 2,Cape Verde,Flawed democracy,7.58,Decrease 0.07,9.17,6.64,6.67,6.88,8.53
+38,Decrease 3,Italy,Flawed democracy,7.58,Decrease 0.11,9.58,7.14,7.22,6.88,7.06
+39,Increase 2,Poland,Flawed democracy,7.4,Increase 0.22,10,6.43,6.67,6.25,7.65
+40,Decrease 3,Cyprus,Flawed democracy,7.38,Steady,9.17,5.36,6.67,6.88,8.82
+41,Steady,India,Flawed democracy,7.29,Increase 0.11,8.67,7.5,7.22,6.88,6.18
+42,Increase 2,Slovakia,Flawed democracy,7.21,Increase 0.14,10,6.07,6.11,5.63,8.24
+43,Increase 4,South Africa,Flawed democracy,7.16,Increase 0.11,9.17,6.79,7.78,5,7.06
+44,Decrease 4,Malaysia,Flawed democracy,7.11,Decrease 0.18,9.58,7.14,6.67,6.25,5.88
+45,Decrease 2,Trinidad and Tobago,Flawed democracy,7.09,Decrease 0.07,9.58,6.79,6.11,5.63,7.35
+46,Decrease 1,Timor-Leste,Flawed democracy,7.03,Decrease 0.03,9.58,6.07,5.56,6.88,7.06
+47,Increase 1,Panama,Flawed democracy,6.84,Decrease 0.07,9.58,5.71,7.22,3.75,7.94
+48,Increase 1,Suriname,Flawed democracy,6.79,Decrease 0.09,9.58,5.36,6.67,5,7.35
+49,Decrease 4,Jamaica,Flawed democracy,6.74,Decrease 0.32,8.75,6.43,5,5,8.53
+50,Increase 2,Montenegro,Flawed democracy,6.73,Increase 0.06,8.75,7.14,6.67,3.75,7.35
+51,Increase 2,Philippines,Flawed democracy,6.63,Decrease 0.03,8.75,4.64,8.33,4.38,7.06
+52,Increase 9,Dominican Republic,Flawed democracy,6.62,Increase 0.18,9.17,5,7.22,4.38,7.35
+53,Increase 6,Mongolia,Flawed democracy,6.53,Increase 0.05,8.75,5.71,6.67,5.63,5.88
+54,Steady,Argentina,Flawed democracy,6.51,Decrease 0.11,9.17,5,6.11,3.75,8.53
+55,Decrease 4,Hungary,Flawed democracy,6.51,Decrease 0.21,8.75,5.71,4.44,6.88,6.76
+56,Increase 2,Croatia,Flawed democracy,6.5,Steady,9.17,6.07,6.11,4.38,6.76
+57,Decrease 6,Brazil,Flawed democracy,6.49,Decrease 0.19,9.58,5,6.11,5,6.76
+58,Decrease 1,Namibia,Flawed democracy,6.48,Decrease 0.04,7.42,5.36,6.67,5,7.94
+59,Decrease 3,Indonesia,Flawed democracy,6.44,Decrease 0.09,7.92,6.79,7.22,5,5.29
+60,Decrease 5,Colombia,Flawed democracy,6.35,Decrease 0.20,9.17,5.71,6.11,3.13,7.65
+61,Increase 1,Bulgaria,Flawed democracy,6.34,Decrease 0.07,8.75,5.36,5.56,4.38,7.65
+62,Increase 10,North Macedonia,Flawed democracy,6.28,Increase 0.25,8.75,6.07,6.11,3.13,7.35
+63,Steady,Thailand,Flawed democracy,6.27,Decrease 0.08,6.5,5,8.33,5.63,5.88
+64,Steady,Serbia,Flawed democracy,6.26,Decrease 0.07,7.83,5.71,6.67,3.75,7.35
+65,Steady,Ghana,Flawed democracy,6.24,Decrease 0.06,8.33,4.64,6.11,6.25,5.88
+66,Steady,Albania,Flawed democracy,6.2,Decrease 0.08,7,5.71,5,6.25,7.06
+67,Increase 3,Sri Lanka,Flawed democracy,6.19,Increase 0.02,7,4.29,7.22,6.25,6.18
+68,Increase 1,Singapore,Flawed democracy,6.18,Steady,5.33,7.14,4.44,7.5,6.47
+69,Decrease 2,Guyana,Flawed democracy,6.11,Decrease 0.15,6.92,6.07,6.11,5,6.47
+70,Increase 1,Lesotho,Flawed democracy,6.06,Steady,9.17,3.79,5.56,5.63,6.18
+71,Decrease 3,Moldova,Flawed democracy,6.04,Decrease 0.19,6.5,5.36,7.22,4.38,6.76
+72,Decrease 12,Romania,Hybrid regime,5.99,Decrease 0.46,8.25,5.36,5.56,3.75,7.06
+73,Decrease 1,Papua New Guinea,Hybrid regime,5.97,Decrease 0.06,6.92,6.07,3.89,5.63,7.35
+74,Increase 9,Senegal,Hybrid regime,5.93,Increase 0.45,7.42,5.36,4.44,6.25,6.18
+75,Decrease 1,Paraguay,Hybrid regime,5.92,Decrease 0.08,8.33,5.36,6.67,1.88,7.35
+76,Steady,Malawi,Hybrid regime,5.85,Steady,7,4.29,5.56,6.25,6.18
+77,Increase 1,Zambia,Hybrid regime,5.73,Decrease 0.07,7.92,3.29,5,6.88,5.59
+78,Decrease 1,Peru,Hybrid regime,5.69,Decrease 0.12,8.75,5.71,5,2.5,6.47
+79,Increase 2,Bhutan,Hybrid regime,5.65,Increase 0.11,8.75,5.93,3.89,5,4.71
+80,Decrease 1,Liberia,Hybrid regime,5.57,Steady,7.83,2.71,6.11,5.63,5.59
+81,Decrease 1,Fiji,Hybrid regime,5.39,Decrease 0.16,6.58,5,4.44,5.63,5.29
+82,Increase 2,Armenia,Hybrid regime,5.35,Decrease 0.07,7.92,4.29,6.11,3.13,5.29
+83,Increase 4,Madagascar,Hybrid regime,5.33,Increase 0.07,6.58,3.93,6.11,5.63,4.41
+84,Increase 6,Mexico,Hybrid regime,5.32,Increase 0.18,6.92,5,7.22,1.88,5.59
+85,Steady,Ecuador,Hybrid regime,5.24,Decrease 0.17,8.75,5,5.56,1.88,5
+86,Steady,Tanzania,Hybrid regime,5.2,Decrease 0.15,4.42,5,5,6.88,4.71
+87,Increase 1,Hong Kong,Hybrid regime,5.09,Decrease 0.15,2.75,4,3.89,6.88,7.94
+88,Increase 6,Bosnia and Herzegovina,Hybrid regime,5.06,Increase 0.06,7,3.64,5,3.75,5.88
+89,Increase 3,Kenya,Hybrid regime,5.05,Steady,3.5,5.36,6.67,5.63,4.12
+90,Increase 5,Honduras,Hybrid regime,4.98,Steady,8.75,3.93,4.44,2.5,5.29
+91,Increase 2,Morocco,Hybrid regime,4.97,Decrease 0.05,5.25,4.29,5.56,5.63,4.12
+92,Decrease 1,Ukraine,Hybrid regime,4.9,Decrease 0.16,5.17,2.71,7.22,5,4.41
+93,Decrease 11,Tunisia,Hybrid regime,4.71,Decrease 0.80,3.42,3.93,5.56,5.63,5
+94,Decrease 5,Georgia,Hybrid regime,4.7,Decrease 0.50,5.67,3.21,5.56,3.75,5.59
+95,Increase 1,El Salvador,Hybrid regime,4.61,Decrease 0.10,6.17,3.21,5.56,3.13,5
+96,Increase 2,Nepal,Hybrid regime,4.6,Steady,4.83,5.36,5,2.5,5.29
+97,Increase 3,Guatemala,Hybrid regime,4.55,Increase 0.08,6.08,3.93,5,1.88,5.88
+98,Increase 1,Uganda,Hybrid regime,4.49,Steady,3.42,3.57,3.89,6.88,4.71
+99,Increase 1,Gambia,Hybrid regime,4.47,Steady,4.42,4.29,3.89,5.63,4.12
+100,Decrease 25,Bangladesh,Hybrid regime,4.44,Decrease 1.43,6.08,2.57,5,5,3.53
+101,Decrease 3,Benin,Hybrid regime,4.44,Decrease 0.24,1.75,5.36,4.44,6.25,4.41
+102,Increase 1,Sierra Leone,Hybrid regime,4.32,Steady,4.83,2.86,3.89,5,5
+103,Increase 3,Bolivia,Hybrid regime,4.26,Increase 0.06,4.33,3.93,5.56,1.88,5.59
+104,Decrease 1,Turkey,Hybrid regime,4.26,Decrease 0.07,3.5,4.64,6.11,5,2.06
+105,Steady,Ivory Coast,Hybrid regime,4.22,Steady,4.33,2.86,4.44,5.63,3.82
+106,Decrease 2,Nigeria,Hybrid regime,4.16,Decrease 0.07,5.17,3.57,3.89,3.75,4.41
+107,Steady,Angola,Hybrid regime,4.05,Decrease 0.13,4.5,2.86,5.56,5,2.35
+108,Steady,Mauritania,Authoritarian regime,3.96,Decrease 0.18,3.5,3.21,5.56,3.13,4.41
+109,Increase 3,Lebanon,Authoritarian regime,3.56,Steady,3.08,0.79,6.67,3.13,4.12
+110,Steady,Algeria,Authoritarian regime,3.55,Decrease 0.11,3.08,2.5,3.33,5,3.82
+111,Decrease 2,Kyrgyzstan,Authoritarian regime,3.52,Decrease 0.18,3.42,1.86,3.89,3.13,5.29
+112,Increase 3,Palestine,Authoritarian regime,3.44,Decrease 0.03,1.58,0,8.33,3.75,3.53
+113,Steady,Mozambique,Authoritarian regime,3.38,Decrease 0.13,1.67,1.43,5.56,5,3.24
+114,Increase 3,Rwanda,Authoritarian regime,3.34,Increase 0.04,1.42,4.29,3.33,5,2.65
+115,Increase 7,Jordan,Authoritarian regime,3.28,Increase 0.24,3.08,2.86,4.44,2.5,3.53
+116,Steady,Ethiopia,Authoritarian regime,3.24,Decrease 0.13,0.42,2.86,6.11,5.63,1.18
+117,Decrease 6,Qatar,Authoritarian regime,3.17,Decrease 0.48,0,3.93,2.78,5.63,3.53
+118,Increase 2,Kazakhstan,Authoritarian regime,3.08,Steady,0.5,3.21,5,3.75,2.94
+119,Increase 6,United Arab Emirates,Authoritarian regime,3.07,Increase 0.06,0,4.29,2.78,5.63,2.65
+120,Decrease 1,Oman,Authoritarian regime,3.05,Decrease 0.07,0.08,3.57,2.78,5,3.82
+121,Increase 5,Togo,Authoritarian regime,2.99,Steady,0.92,2.14,3.33,5.63,2.94
+122,Steady,Zimbabwe,Authoritarian regime,2.98,Decrease 0.06,0,2.5,4.44,5,2.94
+123,Decrease 2,Cambodia,Authoritarian regime,2.94,Decrease 0.11,0,2.36,5,5,2.35
+124,Decrease 2,Comoros,Authoritarian regime,2.84,Decrease 0.20,0.83,2.21,3.89,3.75,3.53
+125,Decrease 6,Pakistan,Authoritarian regime,2.84,Decrease 0.41,0.83,4.29,2.78,2.5,3.82
+126,Increase 4,Azerbaijan,Authoritarian regime,2.8,Steady,0.5,2.5,3.33,5,2.65
+127,Increase 2,Iraq,Authoritarian regime,2.8,Decrease 0.08,4.83,0,6.11,1.88,1.18
+128,Increase 3,Republic of the Congo,Authoritarian regime,2.79,Steady,0,2.5,4.44,3.75,3.24
+129,Decrease 1,Egypt,Authoritarian regime,2.79,Decrease 0.14,0.42,2.86,3.89,5,1.76
+130,Decrease 16,Kuwait,Authoritarian regime,2.78,Decrease 0.72,0.92,3.21,2.78,3.75,3.24
+131,Decrease 2,Haiti,Authoritarian regime,2.74,Decrease 0.07,0,0.29,2.78,5.63,5
+132,Increase 2,Djibouti,Authoritarian regime,2.7,Steady,0,1.64,3.89,5.63,2.35
+133,Increase 3,Vietnam,Authoritarian regime,2.62,Steady,0,3.93,2.78,3.75,2.65
+134,Decrease 2,Eswatini,Authoritarian regime,2.6,Decrease 0.18,0,1.64,2.78,5.63,2.94
+135,Steady,Cuba,Authoritarian regime,2.58,Decrease 0.07,0,2.86,3.33,3.75,2.94
+136,Increase 2,Cameroon,Authoritarian regime,2.56,Steady,0.33,2.14,3.89,4.38,2.06
+137,Decrease 4,Burkina Faso,Authoritarian regime,2.55,Decrease 0.18,0,2.14,3.33,3.75,3.53
+138,Increase 1,Bahrain,Authoritarian regime,2.45,Decrease 0.07,0.42,2.36,3.33,4.38,1.76
+139,Decrease 2,Mali,Authoritarian regime,2.4,Decrease 0.18,0,0,5,4.38,2.65
+140,Increase 17,Libya,Authoritarian regime,2.31,Increase 0.53,1.25,0,3.89,3.75,2.65
+141,Steady,Niger,Authoritarian regime,2.26,Decrease 0.11,0.33,1.14,1.67,3.75,4.41
+142,Steady,Venezuela,Authoritarian regime,2.25,Decrease 0.06,0,1.07,5,3.13,2.06
+143,Increase 3,Gabon,Authoritarian regime,2.18,Steady,0.83,1.14,2.22,3.75,2.94
+144,Increase 3,Burundi,Authoritarian regime,2.13,Steady,0,0,3.89,5,1.76
+145,Increase 3,China,Authoritarian regime,2.11,Decrease 0.01,0,3.21,3.33,3.13,0.88
+146,Increase 2,Uzbekistan,Authoritarian regime,2.1,Decrease 0.02,0,1.86,2.78,5,0.88
+147,Decrease 4,Nicaragua,Authoritarian regime,2.09,Decrease 0.17,0,2.14,2.78,3.75,1.76
+148,Steady,Saudi Arabia,Authoritarian regime,2.08,Steady,0,3.57,2.22,3.13,1.47
+149,Decrease 4,Guinea,Authoritarian regime,2.04,Decrease 0.17,0,0.43,3.33,4.38,2.06
+150,Decrease 10,Guinea-Bissau,Authoritarian regime,2.03,Decrease 0.42,2.17,0,2.78,3.13,2.06
+151,Decrease 6,Russia,Authoritarian regime,2.03,Decrease 0.19,0,2.14,2.22,3.75,2.06
+152,Decrease 1,Belarus,Authoritarian regime,1.99,Steady,0,0.79,3.33,4.38,1.47
+153,Decrease 1,Eritrea,Authoritarian regime,1.97,Steady,0,2.14,0.56,6.88,0.29
+154,Decrease 1,Iran,Authoritarian regime,1.96,Steady,0,2.5,3.33,2.5,1.47
+155,Decrease 1,Yemen,Authoritarian regime,1.95,Steady,0,0,3.89,5,0.88
+156,Increase 4,Democratic Republic of the Congo,Authoritarian regime,1.92,Increase 0.24,2.08,0.43,2.78,3.13,1.18
+157,Steady,Equatorial Guinea,Authoritarian regime,1.92,Steady,0,0.43,3.33,4.38,1.47
+158,Increase 3,Chad,Authoritarian regime,1.89,Increase 0.22,0,0,3.33,3.75,2.35
+159,Decrease 4,Tajikistan,Authoritarian regime,1.83,Decrease 0.11,0,2.21,1.67,4.38,0.88
+160,Decrease 1,Laos,Authoritarian regime,1.71,Steady,0,2.86,1.67,3.75,0.29
+161,Increase 1,Turkmenistan,Authoritarian regime,1.66,Steady,0,0.79,2.22,5,0.29
+162,Decrease 4,Sudan,Authoritarian regime,1.46,Decrease 0.30,0,0,1.11,5.63,0.59
+163,Steady,Syria,Authoritarian regime,1.32,Decrease 0.11,0,0,2.22,4.38,0
+164,Steady,Central African Republic,Authoritarian regime,1.18,Steady,0,0,1.67,1.88,2.35
+165,Steady,North Korea,Authoritarian regime,1.08,Steady,0,2.5,1.67,1.25,0
+166,Steady,Myanmar,Authoritarian regime,0.96,Increase 0.11,0,0,1.67,3.13,0
+167,Steady,Afghanistan,Authoritarian regime,0.25,Decrease 0.01,0,0,0,1.25,0
